@@ -1,0 +1,92 @@
+[project]
+name = "seo-semantic-analyzer"
+version = "0.1.0"
+description = "Herramienta avanzada de análisis de SEO semántico basada en grafos de conocimiento"
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [
+    {name = "SEO Semantic Team", email = "team@seo-semantic.com"}
+]
+keywords = ["seo", "semantic", "analysis", "knowledge-graph", "crawling", "nlp"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Topic :: Internet :: WWW/HTTP :: Indexing/Search",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    # Core web crawling and MCP
+    "crawl4ai==0.6.2",
+    "mcp==1.7.1",
+    
+    # Database connections
+    "supabase==2.15.1",
+    "neo4j>=5.28.1",
+    
+    # AI and NLP
+    "openai==1.71.0",
+    "spacy>=3.7.0",
+    "sentence-transformers>=4.1.0",
+    
+    # Web framework and API
+    "fastapi>=0.104.0",
+    "uvicorn>=0.24.0",
+    "streamlit>=1.28.0",
+    
+    # Data processing
+    "pandas>=2.0.0",
+    "numpy>=1.24.0",
+    
+    # Utilities
+    "python-dotenv>=1.0.0",
+    "requests>=2.31.0",
+    "pydantic>=2.0.0",
+    
+    # Development
+    "pytest>=7.0.0",
+    "black>=23.0.0",
+    "flake8>=6.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "black>=23.0.0",
+    "flake8>=6.0.0",
+    "mypy>=1.5.0",
+    "pre-commit>=3.0.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/dvillarrubia/seo-semantic-analyzer"
+Repository = "https://github.com/dvillarrubia/seo-semantic-analyzer"
+Issues = "https://github.com/dvillarrubia/seo-semantic-analyzer/issues"
+Documentation = "https://github.com/dvillarrubia/seo-semantic-analyzer/blob/main/docs/"
+
+[project.scripts]
+seo-analyzer = "src.main:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.black]
+line-length = 100
+target-version = ['py39', 'py310', 'py311']
+
+[tool.mypy]
+python_version = "3.9"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]

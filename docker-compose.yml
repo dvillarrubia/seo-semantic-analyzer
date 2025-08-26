@@ -1,0 +1,117 @@
+version: '3.8'
+
+services:
+  # Servicio principal del SEO Semantic Analyzer
+  seo-analyzer:
+    build: .
+    container_name: seo-semantic-analyzer
+    ports:
+      - "${PORT:-8051}:${PORT:-8051}"
+    environment:
+      - HOST=0.0.0.0
+      - PORT=${PORT:-8051}
+      - TRANSPORT=${TRANSPORT:-sse}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - MODEL_CHOICE=${MODEL_CHOICE:-gpt-4o-mini}
+      - USE_CONTEXTUAL_EMBEDDINGS=${USE_CONTEXTUAL_EMBEDDINGS:-false}
+      - USE_HYBRID_SEARCH=${USE_HYBRID_SEARCH:-true}
+      - USE_AGENTIC_RAG=${USE_AGENTIC_RAG:-false}
+      - USE_RERANKING=${USE_RERANKING:-true}
+      - USE_KNOWLEDGE_GRAPH=${USE_KNOWLEDGE_GRAPH:-true}
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_SERVICE_KEY=${SUPABASE_SERVICE_KEY}
+      - NEO4J_URI=bolt://neo4j:7687
+      - NEO4J_USER=${NEO4J_USER:-neo4j}
+      - NEO4J_PASSWORD=${NEO4J_PASSWORD}
+    depends_on:
+      - neo4j
+    volumes:
+      - ./logs:/app/logs
+      - ./data:/app/data
+    restart: unless-stopped
+    networks:
+      - seo-network
+
+  # Base de datos Neo4j para el grafo de conocimiento
+  neo4j:
+    image: neo4j:5.20-community
+    container_name: seo-neo4j
+    ports:
+      - "7474:7474"  # Neo4j Browser
+      - "7687:7687"  # Bolt
+    environment:
+      - NEO4J_AUTH=neo4j/${NEO4J_PASSWORD:-password}
+      - NEO4J_PLUGINS=["apoc"]
+      - NEO4J_db_memory_pagecache_size=512M
+      - NEO4J_db_memory_heap_initial_size=512M
+      - NEO4J_db_memory_heap_max_size=2G
+    volumes:
+      - neo4j_data:/data
+      - neo4j_logs:/logs
+      - neo4j_import:/var/lib/neo4j/import
+      - neo4j_plugins:/plugins
+    restart: unless-stopped
+    networks:
+      - seo-network
+    healthcheck:
+      test: ["CMD", "cypher-shell", "-u", "neo4j", "-p", "${NEO4J_PASSWORD:-password}", "RETURN 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Dashboard web opcional (Streamlit)
+  dashboard:
+    build:
+      context: .
+      dockerfile: Dockerfile.dashboard
+    container_name: seo-dashboard
+    ports:
+      - "8501:8501"
+    environment:
+      - SEO_ANALYZER_URL=http://seo-analyzer:${PORT:-8051}
+      - NEO4J_URI=bolt://neo4j:7687
+      - NEO4J_USER=${NEO4J_USER:-neo4j}
+      - NEO4J_PASSWORD=${NEO4J_PASSWORD}
+    depends_on:
+      - seo-analyzer
+      - neo4j
+    volumes:
+      - ./dashboard:/app/dashboard
+    restart: unless-stopped
+    networks:
+      - seo-network
+    profiles:
+      - dashboard
+
+volumes:
+  neo4j_data:
+  neo4j_logs:
+  neo4j_import:
+  neo4j_plugins:
+
+networks:
+  seo-network:
+    driver: bridge
+
+# Comandos útiles:
+#
+# Iniciar todo:
+# docker-compose up -d
+#
+# Iniciar con dashboard:
+# docker-compose --profile dashboard up -d
+#
+# Ver logs:
+# docker-compose logs -f seo-analyzer
+#
+# Acceder a Neo4j Browser:
+# http://localhost:7474
+#
+# Acceder al dashboard:
+# http://localhost:8501
+#
+# Parar todo:
+# docker-compose down
+#
+# Limpiar volúmenes:
+# docker-compose down -v
